@@ -412,6 +412,22 @@ async function play(request, ticket, env) {
     if (res) problem = "Stream server answered " + res.status;
     if (cache) cache.drop();
     if (!cache) break; // a plain link has no fresh copy to ask for
+  }   
+  // Some IPTV stream servers reject HEAD (405/501) while accepting GET.
+  // Retry that metadata probe as GET, then discard the body.
+  if (request.method === "HEAD" && res && [405, 501].includes(res.status) && target) {
+    try {
+      const probe = await fetchFollow(target, Object.assign({}, init, { method: "GET" }), env);
+      if (probe.res.status < 400) {
+        if (probe.res.body) await probe.res.body.cancel().catch(() => {});
+        res = probe.res;
+        final = probe.final;
+      } else if (probe.res.body) {
+        await probe.res.body.cancel().catch(() => {});
+      }
+    } catch (_) {
+      // Keep the original HEAD response if the GET fallback also fails.
+    }
   }
   if (!res) return new Response(problem, { status: 502, headers: open });
   const out = new Headers(open);
