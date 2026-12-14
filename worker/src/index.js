@@ -49,7 +49,7 @@ function cors(origin, extra = {}) {
   return Object.assign(
     {
       "Access-Control-Allow-Origin": origin || "*",
-      "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS",
+      "Access-Control-Allow-Methods": "GET, HEAD, POST, PUT, OPTIONS",
       "Access-Control-Allow-Headers": "Authorization, Range, Content-Type, If-Match",
       "Access-Control-Expose-Headers": "Content-Length, Content-Range, Content-Type, X-Final-Url, X-Upstream-Status",
       "Access-Control-Max-Age": "86400",
