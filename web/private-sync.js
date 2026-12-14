@@ -122,32 +122,34 @@
   }
   function initPanel() {
     const input = $("privateSyncToken");
-    if (!input) return;
-    input.value = token();
-    $("privateSyncGenerate")?.addEventListener("click", () => {
-      input.value = generateToken();
-      status("New token generated. Save it, then use exactly the same token in Android. Keep it private.", "good");
-    });
-    $("privateSyncSave")?.addEventListener("click", async () => {
-      const value = input.value.trim();
-      if (!/^[A-Za-z0-9_-]{40,128}$/.test(value)) { status("Token must be a random URL-safe string of 40–128 characters.", "bad"); return; }
-      localStorage.setItem(TOKEN_KEY, value);
-      localStorage.removeItem(VERSION_KEY);
-      localStorage.removeItem(SNAP_KEY);
-      status("Token saved in this browser. Checking the cloud account…");
-      await syncNow({ interactive: true });
-    });
-    $("privateSyncNow")?.addEventListener("click", () => syncNow({ interactive: true }));
-    $("privateSyncForget")?.addEventListener("click", () => {
-      if (!confirm("Forget the sync token on this browser? Local portals will remain here, but automatic sync will stop.")) return;
-      localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem(VERSION_KEY);
-      localStorage.removeItem(SNAP_KEY);
-      input.value = "";
-      status("Sync disconnected on this browser. Local portals were not deleted.");
-    });
+    if (input) {
+      input.value = token();
+      $("privateSyncGenerate")?.addEventListener("click", () => {
+        input.value = generateToken();
+        status("New token generated. Save it, then use exactly the same token in Android. Keep it private.", "good");
+      });
+      $("privateSyncSave")?.addEventListener("click", async () => {
+        const value = input.value.trim();
+        if (!/^[A-Za-z0-9_-]{40,128}$/.test(value)) { status("Token must be a random URL-safe string of 40–128 characters.", "bad"); return; }
+        localStorage.setItem(TOKEN_KEY, value);
+        localStorage.removeItem(VERSION_KEY);
+        localStorage.removeItem(SNAP_KEY);
+        status("Token saved in this browser. Checking the cloud account…");
+        await syncNow({ interactive: true });
+      });
+      $("privateSyncNow")?.addEventListener("click", () => syncNow({ interactive: true }));
+      $("privateSyncForget")?.addEventListener("click", () => {
+        if (!confirm("Forget the sync token on this browser? Local portals will remain here, but automatic sync will stop.")) return;
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(VERSION_KEY);
+        localStorage.removeItem(SNAP_KEY);
+        input.value = "";
+        status("Sync disconnected on this browser. Local portals were not deleted.");
+      });
+    }
     if (token()) syncNow({ interactive: false });
-    setInterval(() => { if (token() && !busy) syncNow({ interactive: false }); }, 15000);
+    // Pull changes while the page is open. Local writes are also pushed by engine.js.
+    setInterval(() => { if (token() && !busy) syncNow({ interactive: false }); }, 30000);
   }
   window.USPrivateSync = { syncNow: () => syncNow({ interactive: true }), schedule, token: () => token() };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initPanel);
