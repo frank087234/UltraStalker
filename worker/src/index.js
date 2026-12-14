@@ -16,6 +16,7 @@
 
 const ORIGINS = [
   "https://k3bora.github.io",
+  "https://frank087234.github.io",
   /^http:\/\/localhost(:\d+)?$/,
   /^http:\/\/127\.0\.0\.1(:\d+)?$/,
 ];
@@ -49,7 +50,7 @@ function cors(origin, extra = {}) {
     {
       "Access-Control-Allow-Origin": origin || "*",
       "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Range, Content-Type",
+      "Access-Control-Allow-Headers": "Authorization, Range, Content-Type, If-Match",
       "Access-Control-Expose-Headers": "Content-Length, Content-Range, Content-Type, X-Final-Url, X-Upstream-Status",
       "Access-Control-Max-Age": "86400",
       Vary: "Origin",
@@ -463,6 +464,108 @@ async function play(request, ticket, env) {
   return new Response(request.method === "HEAD" ? null : res.body, { status: res.status, headers: out });
 }
 
+/* ---------------------------------------------------------------- private portal sync
+
+   The client supplies a high-entropy random sync token (never embedded in app code).
+   SHA-256(token) identifies the account; portal state is AES-GCM encrypted before
+   being written to D1. SYNC_ENCRYPTION_KEY is a separate 32-byte Worker secret. */
+async function syncCryptoKey(env) {
+  const hex = String((env && env.SYNC_ENCRYPTION_KEY) || "").trim();
+  if (!/^[0-9a-f]{64}$/i.test(hex)) throw new Error("SYNC_ENCRYPTION_KEY missing (expected 64 hex characters)");
+  const raw = new Uint8Array(hex.match(/../g).map((b) => parseInt(b, 16)));
+  return crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+}
+async function sha256Hex(text) {
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+  return Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+function syncToken(request) {
+  const value = String(request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
+  return /^[A-Za-z0-9_-]{40,128}$/.test(value) ? value : "";
+}
+async function syncAccount(request) {
+  const token = syncToken(request);
+  return token ? sha256Hex(token) : "";
+}
+async function encryptSyncState(state, env) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = new TextEncoder().encode(JSON.stringify(state));
+  const encrypted = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await syncCryptoKey(env), data));
+  return b64urlBytes(new Uint8Array([...iv, ...encrypted]));
+}
+async function decryptSyncState(value, env) {
+  const raw = bytesB64url(value);
+  if (raw.length < 29) throw new Error("invalid encrypted state");
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: raw.slice(0, 12) }, await syncCryptoKey(env), raw.slice(12));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+function syncDatabase(env) {
+  if (!env || !env.SYNC_DB) throw new Error("SYNC_DB D1 binding is not configured");
+  return env.SYNC_DB;
+}
+async function privateSync(request, url, origin, env) {
+  if (!/^\/sync\/v1\/(state|status)$/.test(url.pathname)) return json({ error: "not found" }, 404, origin);
+  const token = syncToken(request);
+  if (!token) return json({ error: "A private sync token is required in Authorization: Bearer <token>." }, 401, origin);
+  if (url.pathname.endsWith("/status") && request.method === "GET") {
+    return json({ ok: true, configured: !!(env && env.SYNC_DB && env.SYNC_ENCRYPTION_KEY), encryption: "AES-256-GCM", version: 1 }, 200, origin);
+  }
+  if (url.pathname !== "/sync/v1/state") return json({ error: "not found" }, 404, origin);
+  let db, account;
+  try {
+    db = syncDatabase(env);
+    account = await syncAccount(request);
+  } catch (e) {
+    return json({ error: String(e.message || e) }, 503, origin);
+  }
+  if (request.method === "GET") {
+    try {
+      const row = await db.prepare("SELECT ciphertext, version, updated_at FROM sync_state WHERE account_id = ?").bind(account).first();
+      if (!row) return json({ ok: true, version: 0, updatedAt: null, state: null }, 200, origin);
+      const state = await decryptSyncState(row.ciphertext, env);
+      return json({ ok: true, version: Number(row.version), updatedAt: row.updated_at, state }, 200, origin);
+    } catch (e) {
+      return json({ error: "Could not read private sync state: " + String(e.message || e).slice(0, 140) }, 500, origin);
+    }
+  }
+  if (request.method === "PUT") {
+    let body;
+    try {
+      const text = await request.text();
+      if (text.length > 524288) return json({ error: "sync state exceeds 512 KiB limit" }, 413, origin);
+      body = JSON.parse(text);
+    } catch (_) {
+      return json({ error: "Expected JSON with expectedVersion and state" }, 400, origin);
+    }
+    const expected = Number(body && body.expectedVersion);
+    if (!Number.isSafeInteger(expected) || expected < 0 || !body.state || typeof body.state !== "object" || Array.isArray(body.state)) {
+      return json({ error: "expectedVersion must be a non-negative integer and state must be an object" }, 400, origin);
+    }
+    let ciphertext;
+    try {
+      ciphertext = await encryptSyncState(body.state, env);
+      const now = new Date().toISOString();
+      let result;
+      if (expected === 0) {
+        result = await db.prepare("INSERT INTO sync_state (account_id, ciphertext, version, updated_at) VALUES (?, ?, 1, ?) ON CONFLICT(account_id) DO NOTHING")
+          .bind(account, ciphertext, now).run();
+      } else {
+        result = await db.prepare("UPDATE sync_state SET ciphertext = ?, version = version + 1, updated_at = ? WHERE account_id = ? AND version = ?")
+          .bind(ciphertext, now, account, expected).run();
+      }
+      if (!result.meta || result.meta.changes !== 1) {
+        const current = await db.prepare("SELECT version, updated_at FROM sync_state WHERE account_id = ?").bind(account).first();
+        return json({ error: "sync conflict; fetch the latest state and merge before retrying", conflict: true, version: current ? Number(current.version) : 0, updatedAt: current ? current.updated_at : null }, 409, origin);
+      }
+      const version = expected + 1;
+      return json({ ok: true, version, updatedAt: now }, 200, origin);
+    } catch (e) {
+      return json({ error: "Could not save private sync state: " + String(e.message || e).slice(0, 140) }, 500, origin);
+    }
+  }
+  return json({ error: "method not allowed" }, 405, origin);
+}
+
 /* TMDB lookups for artwork and details. The key stays here as a Worker
    secret (TMDB_KEY); the website only names the TMDB path it wants. */
 const TMDB_PATH = /^(search\/(movie|tv|multi)|movie\/\d{1,9}|tv\/\d{1,9}|tv\/\d{1,9}\/season\/\d{1,4}|person\/[1-9]\d{0,8}|find\/tt\d{4,10})$/;
@@ -501,6 +604,10 @@ export default {
     // Players (VLC, Outplayer, MX, the page) open tickets without an Origin header.
     const pm = url.pathname.match(/^\/play\/([A-Za-z0-9_-]+)(?:\.[a-z0-9]{1,5})?$/i);
     if (pm && (request.method === "GET" || request.method === "HEAD")) return play(request, pm[1], env);
+    if (url.pathname.startsWith("/sync/v1/")) {
+      if (origin && !allowedOrigin(origin)) return json({ error: "origin not allowed" }, 403, "");
+      return privateSync(request, url, origin, env);
+    }
     if (!origin) return json({ error: "This relay only works for the Ultra Stalker website." }, 403, "");
     if (url.pathname === "/p" && ["GET", "HEAD", "POST"].includes(request.method)) return relay(request, url, origin, env);
     if (url.pathname === "/ticket" && request.method === "POST") return makeTicket(request, origin, env);
