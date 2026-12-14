@@ -560,6 +560,34 @@ body.web-premium .launch-half:not(.active):not(.on):not(.selected):focus-visible
     <div class="connection-result" id="privateSyncResult" aria-live="polite">Private sync is not connected.</div>
   </section>
 
+  <section class="glass connection-panel" id="privateSyncPanel">
+    <div class="connection-head">
+      <div><h2>Private Sync <small>Website ↔ Android</small></h2><p>Sync your saved portals and credentials between devices. The Worker encrypts the stored snapshot; use the same private token in the Android app.</p></div>
+      <div class="badge"><span class="dot"></span> Encrypted cloud sync</div>
+    </div>
+    <div class="backup-grid">
+      <div class="backup-card">
+        <strong>Private sync token</strong>
+        <p>Generate a random token here and keep it somewhere safe. Enter the exact same token in Ultra Stalker Android. Anyone with this token can access the synced portal list.</p>
+        <label for="privateSyncToken">Sync token</label>
+        <input id="privateSyncToken" type="password" autocomplete="off" spellcheck="false" placeholder="Generate a new private token" style="width:100%;margin:8px 0;padding:12px;border-radius:10px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button type="button" class="btn" id="privateSyncGenerate">Generate token</button>
+          <button type="button" class="btn green" id="privateSyncSave">Save token &amp; connect</button>
+        </div>
+      </div>
+      <div class="backup-card">
+        <strong>Sync controls</strong>
+        <p>Sync now checks for changes on the other device. If both devices changed since the last sync, the client stops rather than silently overwriting one copy.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button type="button" class="btn green" id="privateSyncNow">⇄ Sync now</button>
+          <button type="button" class="btn" id="privateSyncForget">Disconnect this browser</button>
+        </div>
+      </div>
+    </div>
+    <div class="connection-result" id="privateSyncResult" aria-live="polite">Private sync is not connected.</div>
+  </section>
+
   <section class="glass connection-panel backup-panel" id="backupPanel">
     <div class="connection-head"><div><h2>Backup &amp; Restore <small lang="ar" dir="rtl">باك اب الرسيفر</small></h2><p>Load the backup file your receiver made, or save this site's servers and Favorites as a backup the receiver can restore.</p></div><div class="badge" id="backupBadge"><span class="dot"></span><span id="backupBadgeText">…</span></div></div>
     <div class="backup-grid">
