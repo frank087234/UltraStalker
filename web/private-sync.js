@@ -21,9 +21,30 @@
   function localState() {
     const out = {};
     for (const [name, key] of Object.entries(STATE_KEYS)) {
-      try { out[name] = JSON.parse(localStorage.getItem(key) || (name === "profiles" || name === "text" || name === "favs" ? "[]" : "[]")); }
+      try { out[name] = JSON.parse(localStorage.getItem(key) || "[]"); }
       catch (_) { out[name] = []; }
     }
+    // Canonicalise saved + legacy text imports into one source list. Disabled text
+    // rows are intentional deletions; omit them so they cannot reappear on Android.
+    const normUrl = (v) => String(v || "").trim().replace(/\\/+$/, "").toLowerCase();
+    const disabled = new Set((Array.isArray(out.disabled) ? out.disabled : []).filter(Array.isArray).map((k) => normUrl(k[0]) + "|" + String(k[1] || "").toUpperCase()));
+    const merged = [];
+    const seen = new Set();
+    for (const raw of [].concat(Array.isArray(out.profiles) ? out.profiles : [], Array.isArray(out.text) ? out.text : [])) {
+      if (!raw || typeof raw !== "object") continue;
+      const portal = normUrl(raw.portal || raw.url);
+      if (!portal) continue;
+      const m3u = String(raw.source_type || "").toLowerCase() === "m3u" || ["m3u", "xtream"].includes(String(raw.playlist_mode || "").toLowerCase());
+      const mac = String(raw.mac || "").toUpperCase();
+      if (disabled.has(portal + "|" + mac) || (m3u && [...disabled].some((key) => key.startsWith(portal + "|")))) continue;
+      const identity = portal + (m3u ? "|m3u" : "|" + mac);
+      if (seen.has(identity)) continue;
+      seen.add(identity);
+      merged.push(raw);
+    }
+    out.profiles = merged;
+    out.text = [];
+    out.disabled = [];
     return out;
   }
   function hasLocalData(state) {
