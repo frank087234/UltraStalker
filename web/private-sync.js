@@ -26,7 +26,7 @@
     }
     // Canonicalise saved + legacy text imports into one source list. Disabled text
     // rows are intentional deletions; omit them so they cannot reappear on Android.
-    const normUrl = (v) => String(v || "").trim().replace(/\\/+$/, "").toLowerCase();
+    const normUrl = (v) => String(v || "").trim().replace(/\/+$/, "").toLowerCase();
     const disabled = new Set((Array.isArray(out.disabled) ? out.disabled : []).filter(Array.isArray).map((k) => normUrl(k[0]) + "|" + String(k[1] || "").toUpperCase()));
     const merged = [];
     const seen = new Set();
