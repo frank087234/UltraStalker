@@ -149,6 +149,11 @@
         input.value = generateToken();
         status("New token generated. Save it, then use exactly the same token in Android. Keep it private.", "good");
       });
+      $("privateSyncReveal")?.addEventListener("click", () => {
+        const showing = input.type === "text";
+        input.type = showing ? "password" : "text";
+        $("privateSyncReveal").textContent = showing ? "Show token" : "Hide token";
+      });
       $("privateSyncSave")?.addEventListener("click", async () => {
         const value = input.value.trim();
         if (!/^[A-Za-z0-9_-]{40,128}$/.test(value)) { status("Token must be a random URL-safe string of 40–128 characters.", "bad"); return; }
