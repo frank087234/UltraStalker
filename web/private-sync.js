@@ -109,7 +109,18 @@
         return;
       }
       if (knownVersion != null && remote.version !== knownVersion && dirty) {
-        status("Sync conflict: both this browser and another device changed since the last sync. Nothing was overwritten; resolve it manually before continuing.", "bad");
+        if (interactive) {
+          const useLocal = confirm("Sync conflict: both this browser and another device changed. OK = upload this browser's sources over the current cloud copy. Cancel = download cloud sources and replace this browser's list.");
+          if (useLocal) {
+            const saved = await request("/sync/v1/state", { method: "PUT", body: JSON.stringify({ expectedVersion: remote.version, state: local }) });
+            remember(saved.version, local);
+            status("Conflict resolved: this browser's sources uploaded (version " + saved.version + ").", "good");
+          } else {
+            applyState(remote.state);
+            remember(remote.version, localState());
+            status("Conflict resolved: cloud sources downloaded to this browser.", "good");
+          }
+        } else status("Sync conflict: both this browser and another device changed. Press Sync now to choose which copy to keep.", "bad");
         return;
       }
       if (remote.version > 0 && !dirty && (knownVersion == null || remote.version > knownVersion)) {
