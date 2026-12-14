@@ -61,8 +61,12 @@
   }
   const save = (key, value) => {
     localStorage.setItem(key, JSON.stringify(value));
-    if (key !== K.relay) mirror();
+    if (key !== K.relay) {
+      mirror();
+      if (window.USPrivateSync) window.USPrivateSync.schedule();
+    }
   };
+  window.addEventListener("us-private-sync-applied", () => mirror());
   /* Browsers sometimes clear localStorage on their own; bring the last copy back from IndexedDB. */
   const ready = (async () => {
     try {
