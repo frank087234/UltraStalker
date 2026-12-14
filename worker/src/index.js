@@ -605,7 +605,7 @@ export default {
     const pm = url.pathname.match(/^\/play\/([A-Za-z0-9_-]+)(?:\.[a-z0-9]{1,5})?$/i);
     if (pm && (request.method === "GET" || request.method === "HEAD")) return play(request, pm[1], env);
     if (url.pathname.startsWith("/sync/v1/")) {
-      if (origin && !allowedOrigin(origin)) return json({ error: "origin not allowed" }, 403, "");
+      if (request.headers.has("Origin") && !origin) return json({ error: "origin not allowed" }, 403, "");
       return privateSync(request, url, origin, env);
     }
     if (!origin) return json({ error: "This relay only works for the Ultra Stalker website." }, 403, "");
