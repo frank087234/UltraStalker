@@ -3,3 +3,10 @@ main = "src/index.js"
 # 2024-09-02 or later lets fetch() reach custom ports such as :8080 (most portals use one).
 compatibility_date = "2025-06-01"
 workers_dev = true
+
+# Private portal sync. Replace the placeholder with the ID from `wrangler d1 create`.
+[[d1_databases]]
+binding = "SYNC_DB"
+database_name = "ultrastalker-private-sync"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
