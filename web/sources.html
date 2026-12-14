@@ -447,7 +447,7 @@ body.web-premium .launch-half:not(.active):not(.on):not(.selected):focus-visible
 @media (hover:hover){body.web-premium .launch-half:not(.active):not(.on):not(.selected):hover,body.web-premium .filebox:not(.active):not(.on):not(.selected):hover,body.web-premium .deep-stat:not(.active):not(.on):not(.selected):hover{transform:translateY(-2px)!important;box-shadow:0 22px 44px -22px rgba(var(--ra),.42),0 10px 34px -18px rgba(var(--rc),.30),inset 0 1px 0 rgba(255,255,255,.10)!important;filter:brightness(1.06)}}
 @media (prefers-reduced-motion:reduce){body.web-premium .glass:not(.active):not(.on):not(.selected),body.web-premium .launch-half:not(.active):not(.on):not(.selected),body.web-premium .filebox:not(.active):not(.on):not(.selected),body.web-premium .deep-stat:not(.active):not(.on):not(.selected){transition:none!important}}
 </style>
-<link rel="stylesheet" href="sources.css?v=36"><link rel="stylesheet" href="fonts.css?v=35"><link rel="stylesheet" href="theme.css?v=36"><link rel="stylesheet" href="desktop.css?v=36"><script src="coi.js?v=35"></script><script src="i18n.js?v=35"></script><script src="config.js?v=35"></script><script src="hash.js?v=35"></script><script src="engine.js?v=39"></script><script src="private-sync.js?v=1"></script><script src="backup.js?v=35"></script><script src="desktop.js?v=37"></script>
+<link rel="stylesheet" href="sources.css?v=36"><link rel="stylesheet" href="fonts.css?v=35"><link rel="stylesheet" href="theme.css?v=36"><link rel="stylesheet" href="desktop.css?v=36"><script src="coi.js?v=35"></script><script src="i18n.js?v=35"></script><script src="config.js?v=35"></script><script src="hash.js?v=35"></script><script src="engine.js?v=39"></script><script src="private-sync.js?v=2"></script><script src="backup.js?v=35"></script><script src="desktop.js?v=37"></script>
 </head>
 <body class="web-premium web-cleaner-premium">
 <div class="ambient"><div class="orb a"></div><div class="orb b"></div><div class="scan"></div></div>
@@ -545,6 +545,7 @@ body.web-premium .launch-half:not(.active):not(.on):not(.selected):focus-visible
         <input id="privateSyncToken" type="password" autocomplete="off" spellcheck="false" placeholder="Generate a new random token" style="width:100%;margin:8px 0;padding:12px;border-radius:10px">
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="btn" id="privateSyncGenerate">Generate token</button>
+          <button type="button" class="btn" id="privateSyncReveal">Show token</button>
           <button type="button" class="btn green" id="privateSyncSave">Save token &amp; connect</button>
         </div>
       </div>
