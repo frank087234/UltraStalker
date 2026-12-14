@@ -1,6 +1,6 @@
 # Ultra Stalker Private Sync (v1)
 
-This service stores one encrypted state snapshot per private sync token. It is an API foundation for the website and Android clients; the Android application source is not in this repository, so Android-side integration must be applied in its source repository before end-to-end sync is available.
+This service stores one encrypted state snapshot per private sync token. The Worker and website client are in this repository. The companion Android client is supplied separately as a source archive based on v0.5.76; it must be built and installed before end-to-end Android sync is available.
 
 ## Security model
 
