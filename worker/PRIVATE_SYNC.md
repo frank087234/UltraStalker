@@ -74,7 +74,7 @@ The API does not store unencrypted portal data in D1, but data necessarily exist
 
 ## Website and Android source status
 
-The website client lives in `web/private-sync.js` and is included by both `web/index.html` and `web/sources.html`. The Sources page has token pairing and manual sync controls. It canonicalises legacy text-import rows into the shared profile list so deleted entries are not reintroduced from the old text list.
+The website client lives in `web/private-sync.js` and is included by both `web/index.html` and `web/sources.html`. The Sources page has token pairing and manual sync controls. The token is kept in browser `sessionStorage` (not persistent local storage) for the current browser session. It canonicalises legacy text-import rows into the shared profile list so deleted entries are not reintroduced from the old text list.
 
 The companion Android client source is supplied as a separate source archive based on v0.5.76. It adds a Private Sync button in Sources, stores the bearer token encrypted with Android Keystore, and uses the same versioned API. Its upload replaces the shared portal list and clears the legacy text/disabled lists; favorites remain in the cloud state. When both devices changed since the last sync, it asks which copy to keep. This is snapshot-based sync with compare-and-swap versions, not a per-portal event log.
 
