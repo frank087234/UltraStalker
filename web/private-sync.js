@@ -13,7 +13,7 @@
   const $ = (id) => document.getElementById(id);
   const apiBase = () => String((window.US_WEB_CONFIG && window.US_WEB_CONFIG.relay) || "https://ultrastalker-web.zeidanhass.workers.dev").replace(/\/+$/, "");
   let timer = null, busy = false, applying = false;
-  function token() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (_) { return ""; } }
+  function token() { try { return sessionStorage.getItem(TOKEN_KEY) || ""; } catch (_) { return ""; } }
   function status(message, kind) {
     const el = $("privateSyncResult");
     if (el) { el.className = "connection-result" + (kind ? " " + kind : ""); el.textContent = message; }
@@ -157,7 +157,7 @@
       $("privateSyncSave")?.addEventListener("click", async () => {
         const value = input.value.trim();
         if (!/^[A-Za-z0-9_-]{40,128}$/.test(value)) { status("Token must be a random URL-safe string of 40–128 characters.", "bad"); return; }
-        localStorage.setItem(TOKEN_KEY, value);
+        sessionStorage.setItem(TOKEN_KEY, value);
         localStorage.removeItem(VERSION_KEY);
         localStorage.removeItem(SNAP_KEY);
         status("Token saved in this browser. Checking the cloud account…");
@@ -166,7 +166,7 @@
       $("privateSyncNow")?.addEventListener("click", () => syncNow({ interactive: true }));
       $("privateSyncForget")?.addEventListener("click", () => {
         if (!confirm("Forget the sync token on this browser? Local portals will remain here, but automatic sync will stop.")) return;
-        localStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(VERSION_KEY);
         localStorage.removeItem(SNAP_KEY);
         input.value = "";
