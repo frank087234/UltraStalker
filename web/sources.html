@@ -535,31 +535,7 @@ body.web-premium .launch-half:not(.active):not(.on):not(.selected):focus-visible
     </div>
   </section>
 
-  <section class="glass connection-panel" id="privateSyncPanel">
-    <div class="connection-head"><div><h2>Private Portal Sync</h2><p>Use one private random token on this website and the Android app to synchronise portal/source lists. Keep the token secret.</p></div><div class="badge"><span class="dot"></span> Encrypted cloud sync</div></div>
-    <div class="backup-grid">
-      <div class="backup-card">
-        <strong>Sync token</strong>
-        <p>Generate a random token here, then enter the same token in Android's Private Sync settings. It is not your portal password.</p>
-        <label for="privateSyncToken">Private sync token</label>
-        <input id="privateSyncToken" type="password" autocomplete="off" spellcheck="false" placeholder="Generate a new random token" style="width:100%;margin:8px 0;padding:12px;border-radius:10px">
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn" id="privateSyncGenerate">Generate token</button>
-          <button type="button" class="btn" id="privateSyncReveal">Show token</button>
-          <button type="button" class="btn green" id="privateSyncSave">Save token &amp; connect</button>
-        </div>
-      </div>
-      <div class="backup-card">
-        <strong>Connection</strong>
-        <p>Changes are uploaded after local source edits and the cloud is checked periodically. If both devices change at once, sync stops rather than silently overwrite data.</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn green" id="privateSyncNow">Sync now</button>
-          <button type="button" class="btn" id="privateSyncForget">Disconnect this browser</button>
-        </div>
-      </div>
-    </div>
-    <div class="connection-result" id="privateSyncResult" aria-live="polite">Private sync is not connected.</div>
-  </section>
+  
 
   <section class="glass connection-panel" id="privateSyncPanel">
     <div class="connection-head">
@@ -574,6 +550,7 @@ body.web-premium .launch-half:not(.active):not(.on):not(.selected):focus-visible
         <input id="privateSyncToken" type="password" autocomplete="off" spellcheck="false" placeholder="Generate a new private token" style="width:100%;margin:8px 0;padding:12px;border-radius:10px">
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
           <button type="button" class="btn" id="privateSyncGenerate">Generate token</button>
+          <button type="button" class="btn" id="privateSyncReveal">Show token</button>
           <button type="button" class="btn green" id="privateSyncSave">Save token &amp; connect</button>
         </div>
       </div>
