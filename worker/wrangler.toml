@@ -3,3 +3,9 @@ main = "src/index.js"
 # 2024-09-02 or later lets fetch() reach custom ports such as :8080 (most portals use one).
 compatibility_date = "2025-06-01"
 workers_dev = true
+
+[[d1_databases]]
+binding = "SYNC_DB"
+database_name = "ultrastalker-private-sync"
+database_id = "e83e4820-3e9d-492b-9d2a-264a793496bd"
+migrations_dir = "migrations"
